@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตระกล้า</title>
+</head>
+<body>
+    <button onclick="clearCart()">ล้างตระกล้า</button>
+    
+    <% products.forEach((product) => { %>
+        <div class="product">
+            <p><%= product.name %></p>
+            <button data-product='<%- JSON.stringify(product) %>' onclick="cart(this)">
+                ตะกร้า
+            </button>
+            <hr>
+        </div>
+    <% }); %>
+    <h1>Test</h1>
+    <p class="cart-count">ตระกล้า(0)</p>
+    <div class="cart-box"></div>
+</body>
+<script>
+    const cartShow = document.querySelector('.cart-count')
+    const cartbox = document.querySelector('.cart-box')
+    
+    console.log(cartShow);
+    let arr = [];
+    const cart = (item) => {
+        const product = JSON.parse(item.dataset.product)
+        const result = arr.find((item) => {
+            return product.id === item.id;
+        })
+        if (result) {
+            const resultItem = arr.map((item) => {
+                if (item.id === result.id) {
+                    return { ...item, qty: item.qty + 1};
+                }
+                return item;
+            });
+            arr = resultItem;
+        }else{
+            product.qty = 1;
+            arr.push(product);
+        }
+        let prices = []
+        arr.map((item) => {
+            const result = item.qty * item.price;
+            prices.push(result);
+        })
+        const total = prices.reduce((sum, current) => {
+            return sum + current
+        },0)
+        const totalProduct = arr.reduce((sum, item) => {
+            return sum + item.qty;
+        },0)
+        cartShow.textContent =  `ตระกล้า(${totalProduct}) ราคารวม ${total}`
+        cartbox.innerHTML = "";
+        arr.forEach((item) => {
+            const text1 = document.createElement('p')
+            const button1 = document.createElement('button')
+            button1.textContent = "ลบ"
+            text1.textContent = `ชื่อสิ้นค้า ${item.name} จำนวน ${item.qty} ชิ้น`
+            cartbox.appendChild(text1)
+            cartbox.appendChild(button1)
+
+            button1.addEventListener(('click'), () => {
+                updateCart(item.id)
+            })
+        })
+        console.log(total);
+        console.log(arr);
+    }
+
+    const updateCart = (id) => {
+        let totalProduct = 0;
+        let total = 0;
+        cartbox.innerHTML = "";
+        const newI = arr.map((i) => {
+            if (i.id === id)  {
+                return {...i, qty: i.qty - 1};
+            }
+            return i
+        }).filter(i => i.qty > 0)
+        arr = newI;
+        arr.forEach((item) => {
+            const text1 = document.createElement('p')
+            const button1 = document.createElement('button')
+            button1.textContent = "ลบ"
+            text1.textContent = `ชื่อสิ้นค้า ${item.name} จำนวน ${item.qty} ชิ้น`
+            cartbox.appendChild(text1)
+            cartbox.appendChild(button1)
+            button1.addEventListener(('click'), () => {
+                updateCart(item.id)
+            })
+        })
+        totalProduct = arr.reduce((sum,item) => {
+            return sum + item.qty;
+        },0)
+        total = arr.reduce((sum, item) => {
+            return sum + (item.qty * item.price);
+        },0)
+        console.log(total)
+        cartShow.textContent =  `ตระกล้า(${totalProduct}) ราคารวม ${total}`
+    }
+
+    const clearCart = () => {
+        cartbox.innerHTML = ""
+        arr = []
+        total = 0
+        totalProduct = 0
+        cartShow.textContent =  `ตระกล้า(${totalProduct}) ราคารวม ${total}`
+    }
+</script>
+</html>
